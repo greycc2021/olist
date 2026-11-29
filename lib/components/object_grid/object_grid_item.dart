@@ -14,11 +14,15 @@ import 'package:xlist/constants/index.dart';
 class ObjectGridItem extends StatefulWidget {
   final ObjectModel object;
   final bool isShowPreview;
+  final String? path;
+  final UserModel? userInfo;
 
   const ObjectGridItem({
     Key? key,
     required this.object,
     required this.isShowPreview,
+    this.path,
+    this.userInfo,
   }) : super(key: key);
 
   @override
@@ -29,11 +33,23 @@ class _ObjectGridItemState extends State<ObjectGridItem>
     with AutomaticKeepAliveClientMixin {
   ObjectModel get object => widget.object;
 
+  /// 预览图地址: 优先服务端缩略图, 没有时图片文件用原图直链兜底
+  String? get previewUrl {
+    if (object.thumb != null && object.thumb!.isNotEmpty) {
+      return object.thumb;
+    }
+    if (widget.path != null &&
+        widget.userInfo != null &&
+        PreviewHelper.isImage(object.name ?? '')) {
+      return CommonUtils.getDownloadLink(widget.path!,
+          object: object, userInfo: widget.userInfo!);
+    }
+    return null;
+  }
+
   /// 构建图标
   Widget _buildIcon() {
-    if (widget.isShowPreview &&
-        object.thumb != null &&
-        object.thumb!.isNotEmpty) {
+    if (widget.isShowPreview && previewUrl != null) {
       return Stack(
         alignment: Alignment.center,
         children: [
@@ -43,7 +59,8 @@ class _ObjectGridItemState extends State<ObjectGridItem>
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: CachedNetworkImage(
-                imageUrl: object.thumb!,
+                imageUrl: previewUrl!,
+                memCacheWidth: 240,
                 fit: BoxFit.cover,
                 placeholder: (context, url) => CupertinoActivityIndicator(),
                 errorWidget: (context, url, error) =>

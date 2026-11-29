@@ -170,6 +170,8 @@ class DirectoryPage extends GetView<DirectoryController> {
                 ObjectListItem(
                   object: controller.objects[index],
                   isShowPreview: controller.isShowPreview.value,
+                  path: controller.path,
+                  userInfo: controller.userInfo.value,
                 ),
                 CommonUtils.isPad
                     ? Divider(height: 1.r, indent: 90, endIndent: 10)

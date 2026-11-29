@@ -91,6 +91,10 @@ class SearchPage extends GetView<SearchController> {
                   },
                   child: ObjectGridItem(
                     isShowPreview: controller.isShowPreview.value,
+                    path: search.parent == null
+                        ? null
+                        : '${search.parent == '/' ? '' : search.parent}/',
+                    userInfo: controller.userInfo.value,
                     object: ObjectModel.fromJson(
                       {
                         'name': search.name,
@@ -143,6 +147,10 @@ class SearchPage extends GetView<SearchController> {
                 children: [
                   ObjectListItem(
                     isShowPreview: controller.isShowPreview.value,
+                    path: search.parent == null
+                        ? null
+                        : '${search.parent == '/' ? '' : search.parent}/',
+                    userInfo: controller.userInfo.value,
                     object: ObjectModel.fromJson(
                       {
                         'name': search.name,

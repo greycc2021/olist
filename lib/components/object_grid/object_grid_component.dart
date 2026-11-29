@@ -93,6 +93,8 @@ class _ObjectGridComponentState extends State<ObjectGridComponent> {
               child: ObjectGridItem(
                 object: objects[index],
                 isShowPreview: widget.isShowPreview,
+                path: path,
+                userInfo: widget.userInfo,
               ),
             ),
           ),
