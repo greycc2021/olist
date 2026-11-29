@@ -45,9 +45,9 @@ class ObjectWaterfallComponent extends StatelessWidget {
       imageUrl: url,
       cacheKey:
           '$path${object.name}-${object.modified?.millisecondsSinceEpoch}-${object.size}',
-      memCacheWidth: 720,
-      maxWidthDiskCache: 720,
-      maxHeightDiskCache: 1440,
+      memCacheWidth: 480,
+      maxWidthDiskCache: 480,
+      maxHeightDiskCache: 960,
       width: double.infinity,
       fit: BoxFit.fitWidth,
       placeholder: (context, url) => Container(
