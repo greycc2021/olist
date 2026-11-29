@@ -56,23 +56,14 @@ class DetailPage extends StatelessWidget {
     }
 
     return SizeCacheWidget(
-      child: controller.layoutType.value == LayoutType.GRID
-          ? ObjectGridComponent(
-              tag: tag ?? '',
-              source: PageSource.DETAIL,
-              userInfo: controller.userInfo.value,
-              path: '${controller.path}${controller.name}/',
-              objects: controller.objects.value,
-              isShowPreview: controller.isShowPreview.value,
-            )
-          : ObjectListComponent(
-              tag: tag ?? '',
-              source: PageSource.DETAIL,
-              userInfo: controller.userInfo.value,
-              path: '${controller.path}${controller.name}/',
-              objects: controller.objects.value,
-              isShowPreview: controller.isShowPreview.value,
-            ),
+      child: ObjectWaterfallComponent(
+        tag: tag ?? '',
+        source: PageSource.DETAIL,
+        userInfo: controller.userInfo.value,
+        path: '${controller.path}${controller.name}/',
+        objects: controller.objects.value,
+        isShowPreview: controller.isShowPreview.value,
+      ),
     );
   }
 
