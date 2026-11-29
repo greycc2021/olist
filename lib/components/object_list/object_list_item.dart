@@ -60,7 +60,11 @@ class _ObjectListItemState extends State<ObjectListItem>
               borderRadius: BorderRadius.circular(15.r),
               child: CachedNetworkImage(
                 imageUrl: previewUrl!,
+                cacheKey:
+                    '${widget.path ?? ''}${object.name}-${object.modified?.millisecondsSinceEpoch}-${object.size}',
                 memCacheWidth: 240,
+                maxWidthDiskCache: 240,
+                maxHeightDiskCache: 240,
                 fit: BoxFit.cover,
                 placeholder: (context, url) =>
                     CupertinoActivityIndicator(radius: 8.0),

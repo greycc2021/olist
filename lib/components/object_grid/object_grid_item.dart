@@ -60,7 +60,11 @@ class _ObjectGridItemState extends State<ObjectGridItem>
               borderRadius: BorderRadius.circular(10),
               child: CachedNetworkImage(
                 imageUrl: previewUrl!,
+                cacheKey:
+                    '${widget.path ?? ''}${object.name}-${object.modified?.millisecondsSinceEpoch}-${object.size}',
                 memCacheWidth: 240,
+                maxWidthDiskCache: 240,
+                maxHeightDiskCache: 240,
                 fit: BoxFit.cover,
                 placeholder: (context, url) => CupertinoActivityIndicator(),
                 errorWidget: (context, url, error) =>
