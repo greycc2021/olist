@@ -8,8 +8,6 @@ import 'package:xlist/helper/index.dart';
 import 'package:xlist/models/index.dart';
 import 'package:xlist/constants/index.dart';
 import 'package:xlist/routes/app_pages.dart';
-import 'package:xlist/repositorys/object_repository.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
 class MoreBottomSheet extends StatefulWidget {
   final String path;
@@ -137,28 +135,6 @@ class _MoreBottomSheetState extends State<MoreBottomSheet> {
                       Get.back();
                       DownloadHelper.file(widget.path, object.name!,
                           object.type!, object.size!);
-                    },
-                  ),
-            object.isDir!
-                ? SizedBox()
-                : _buildListItem(
-                    title: 'aria2 离线下载',
-                    icon: CupertinoIcons.arrow_down_circle,
-                    onTap: () async {
-                      Get.back();
-                      final link = CommonUtils.getDownloadLink(widget.path,
-                          object: object, userInfo: widget.userInfo);
-                      try {
-                        final response = await ObjectRepository.addAria2(
-                          path: widget.path,
-                          urls: [link],
-                        );
-                        SmartDialog.showToast(response['code'] == 200
-                            ? '已提交 aria2 下载'
-                            : 'aria2 提交失败: ${response['message']}');
-                      } catch (e) {
-                        SmartDialog.showToast('aria2 提交失败');
-                      }
                     },
                   ),
             _buildListItem(

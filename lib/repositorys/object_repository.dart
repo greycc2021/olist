@@ -72,22 +72,6 @@ class ObjectRepository extends Repository {
     return response.data;
   }
 
-  /// aria2 离线下载
-  /// [path] 保存目录
-  /// [urls] 下载链接列表
-  static Future<dynamic> addAria2({
-    required String path,
-    required List<String> urls,
-  }) async {
-    final url = Get.find<UserStorage>().serverUrl.val;
-    final response = await Repository.post(
-      '${url}/api/fs/add_aria2',
-      data: {'path': path, 'urls': urls},
-    );
-
-    return response.data;
-  }
-
   /// 重命名
   /// [path] 文件路径
   /// [name] 文件名称
