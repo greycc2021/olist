@@ -58,34 +58,40 @@ class _ObjectGridItemState extends State<ObjectGridItem>
         future: FolderCoverHelper.coverUrl(
             '${widget.path}${object.name}', widget.userInfo!),
         builder: (context, snapshot) {
-          if (snapshot.data != null) {
-            return Container(
-              width: 65,
-              height: 65,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: CachedNetworkImage(
-                  imageUrl: snapshot.data!,
-                  cacheKey:
-                      'cover-${widget.path}${object.name}-${object.modified?.millisecondsSinceEpoch}',
-                  memCacheWidth: 240,
-                  maxWidthDiskCache: 240,
-                  maxHeightDiskCache: 240,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => CupertinoActivityIndicator(),
-                  errorWidget: (context, url, error) => Icon(
-                    FileType.getIcon(object.type ?? 0, object.name ?? ''),
-                    size: 65,
-                    color: Get.theme.primaryColor,
-                  ),
+          return SizedBox(
+            width: 65,
+            height: 65,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(
+                  FileType.getIcon(object.type ?? 0, object.name ?? ''),
+                  size: 65,
+                  color: Get.theme.primaryColor,
                 ),
-              ),
-            );
-          }
-          return Icon(
-            FileType.getIcon(object.type ?? 0, object.name ?? ''),
-            size: 65,
-            color: Get.theme.primaryColor,
+                if (snapshot.data != null)
+                  Positioned(
+                    left: 65 * 0.16,
+                    right: 65 * 0.16,
+                    top: 65 * 0.32,
+                    bottom: 65 * 0.14,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: CachedNetworkImage(
+                        imageUrl: snapshot.data!,
+                        cacheKey:
+                            'cover-${widget.path}${object.name}-${object.modified?.millisecondsSinceEpoch}',
+                        memCacheWidth: 160,
+                        maxWidthDiskCache: 160,
+                        maxHeightDiskCache: 160,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => SizedBox(),
+                        errorWidget: (context, url, error) => SizedBox(),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           );
         },
       );

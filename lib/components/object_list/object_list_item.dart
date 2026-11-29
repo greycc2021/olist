@@ -54,39 +54,45 @@ class _ObjectListItemState extends State<ObjectListItem>
         object.isDir == true &&
         widget.path != null &&
         widget.userInfo != null) {
+      final size = CommonUtils.isPad ? 60.0 : 130.sp;
       return FutureBuilder<String?>(
         future: FolderCoverHelper.coverUrl(
             '${widget.path}${object.name}', widget.userInfo!),
         builder: (context, snapshot) {
-          if (snapshot.data != null) {
-            return Container(
-              width: CommonUtils.isPad ? 60 : 130.sp,
-              height: CommonUtils.isPad ? 60 : 130.sp,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(15.r),
-                child: CachedNetworkImage(
-                  imageUrl: snapshot.data!,
-                  cacheKey:
-                      'cover-${widget.path}${object.name}-${object.modified?.millisecondsSinceEpoch}',
-                  memCacheWidth: 240,
-                  maxWidthDiskCache: 240,
-                  maxHeightDiskCache: 240,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) =>
-                      CupertinoActivityIndicator(radius: 8.0),
-                  errorWidget: (context, url, error) => Icon(
-                    FileType.getIcon(object.type ?? 0, object.name ?? ''),
-                    size: CommonUtils.isPad ? 60 : 130.sp,
-                    color: Get.theme.primaryColor,
-                  ),
+          return SizedBox(
+            width: size,
+            height: size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(
+                  FileType.getIcon(object.type ?? 0, object.name ?? ''),
+                  size: size,
+                  color: Get.theme.primaryColor,
                 ),
-              ),
-            );
-          }
-          return Icon(
-            FileType.getIcon(object.type ?? 0, object.name ?? ''),
-            size: CommonUtils.isPad ? 60 : 130.sp,
-            color: Get.theme.primaryColor,
+                if (snapshot.data != null)
+                  Positioned(
+                    left: size * 0.16,
+                    right: size * 0.16,
+                    top: size * 0.32,
+                    bottom: size * 0.14,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(6.r),
+                      child: CachedNetworkImage(
+                        imageUrl: snapshot.data!,
+                        cacheKey:
+                            'cover-${widget.path}${object.name}-${object.modified?.millisecondsSinceEpoch}',
+                        memCacheWidth: 160,
+                        maxWidthDiskCache: 160,
+                        maxHeightDiskCache: 160,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => SizedBox(),
+                        errorWidget: (context, url, error) => SizedBox(),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           );
         },
       );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:xlist/common/index.dart';
 import 'package:xlist/models/index.dart';
 import 'package:xlist/helper/preview_helper.dart';
@@ -7,10 +9,33 @@ import 'package:xlist/repositorys/object_repository.dart';
 class FolderCoverHelper {
   static final Map<String, Future<String?>> _cache = {};
 
+  // 限制并发, 避免一屏几十个封面请求挤爆服务器
+  static int _running = 0;
+  static final List<Future<void> Function()> _queue = [];
+
+  static Future<String?> _limited(Future<String?> Function() task) async {
+    if (_running >= 4) {
+      final done = Completer<void>();
+      _queue.add(() async => done.complete());
+      await done.future;
+    }
+    _running++;
+    try {
+      return await task();
+    } finally {
+      _running--;
+      if (_queue.isNotEmpty) {
+        final next = _queue.removeAt(0);
+        next();
+      }
+    }
+  }
+
   /// [folderPath] 文件夹完整路径, 如 /personal/001/xxx
   /// [userInfo]   用户信息
   static Future<String?> coverUrl(String folderPath, UserModel userInfo) {
-    return _cache.putIfAbsent(folderPath, () => _fetch(folderPath, userInfo));
+    return _cache.putIfAbsent(
+        folderPath, () => _limited(() => _fetch(folderPath, userInfo)));
   }
 
   static Future<String?> _fetch(String folderPath, UserModel userInfo) async {
