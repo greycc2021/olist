@@ -142,21 +142,27 @@ class ObjectWaterfallComponent extends StatelessWidget {
       );
     }
 
+    // 懒加载: 按行构建, 只加载可见区域的图片
     final columns = CommonUtils.isPad ? 3 : 2;
-    final columnItems = List.generate(columns, (_) => <Widget>[]);
-    for (var i = 0; i < objects.length; i++) {
-      columnItems[i % columns].add(_buildItem(objects[i]));
-    }
-
-    return SliverToBoxAdapter(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var c = 0; c < columns; c++) ...[
-            if (c > 0) SizedBox(width: 16.w),
-            Expanded(child: Column(children: columnItems[c])),
-          ],
-        ],
+    final rowCount = (objects.length + columns - 1) ~/ columns;
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, row) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var c = 0; c < columns; c++) ...[
+                if (c > 0) SizedBox(width: 16.w),
+                Expanded(
+                  child: row * columns + c < objects.length
+                      ? _buildItem(objects[row * columns + c])
+                      : SizedBox(),
+                ),
+              ],
+            ],
+          );
+        },
+        childCount: rowCount,
       ),
     );
   }

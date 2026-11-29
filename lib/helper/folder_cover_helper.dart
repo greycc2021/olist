@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:get_storage/get_storage.dart';
+
 import 'package:xlist/common/index.dart';
 import 'package:xlist/models/index.dart';
 import 'package:xlist/helper/preview_helper.dart';
@@ -38,17 +40,30 @@ class FolderCoverHelper {
         folderPath, () => _limited(() => _fetch(folderPath, userInfo)));
   }
 
+  static final _box = GetStorage('CoverCache');
+  static bool _boxReady = false;
+
   static Future<String?> _fetch(String folderPath, UserModel userInfo) async {
     try {
+      if (!_boxReady) {
+        await GetStorage.init('CoverCache');
+        _boxReady = true;
+      }
+      final cached = _box.read<String>(folderPath);
+      if (cached != null && cached.isNotEmpty) return cached;
+
       final response = await ObjectRepository.getList(path: folderPath);
       if (response['code'] != 200) return null;
       final data = FsListModel.fromJson(response['data']);
       for (final item in data.content ?? []) {
         if (item.isDir == true) continue;
         if (!PreviewHelper.isImage(item.name ?? '')) continue;
-        if (item.thumb != null && item.thumb!.isNotEmpty) return item.thumb;
-        return CommonUtils.getDownloadLink('$folderPath/',
-            object: item, userInfo: userInfo);
+        final url = (item.thumb != null && item.thumb!.isNotEmpty)
+            ? item.thumb
+            : CommonUtils.getDownloadLink('$folderPath/',
+                object: item, userInfo: userInfo);
+        if (url != null) _box.write(folderPath, url);
+        return url;
       }
     } catch (e) {}
     return null;
